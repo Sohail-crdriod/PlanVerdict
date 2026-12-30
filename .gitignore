@@ -38,3 +38,6 @@ tfplan
 .DS_Store
 .vscode/
 .idea/
+
+# Vercel CLI project settings
+.vercel/

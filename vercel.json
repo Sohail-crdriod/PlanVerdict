@@ -4,13 +4,13 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 30,
-      "excludeFiles": "{tests/**,samples/**,e2e/**,docs/**,app/**,components/**,lib/**,public/**,.next/**,node_modules/**,scripts/**,infra/**}"
+      "excludeFiles": "{tests/**,e2e/**,docs/**,app/**,components/**,lib/**,public/**,.next/**,node_modules/**,scripts/**,infra/**}"
     }
   },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/index.py"
+      "destination": "/api/index"
     }
   ]
 }

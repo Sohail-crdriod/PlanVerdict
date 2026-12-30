@@ -4,6 +4,8 @@
 
 **Review Terraform plans for data loss, security risks, and AWS cost changes before deployment.**
 
+**[Open live demo](https://planverdict.vercel.app/)** · [Try the database review](https://planverdict.vercel.app/review?sample=prod-db-replacement)
+
 [Quick start](#quick-start) · [Review walkthrough](#review-walkthrough) · [Architecture](#architecture) · [Demo files](https://github.com/Sohail-crdriod/PlanVerdict/raw/refs/heads/master/public/demos/PlanVerdict.zip) · [One-page guide](https://github.com/Sohail-crdriod/PlanVerdict/raw/refs/heads/master/public/PlanVerdict-guide.docx)
 
 </div>
@@ -15,6 +17,8 @@ A database rename can look harmless in a pull request. The Terraform plan might 
 PlanVerdict reads Terraform's JSON output. It never applies changes or needs AWS credentials. The web workspace, command line, Docker image, and GitHub Action all use the same Python review engine.
 
 ## Quick start
+
+[Run the live demo](https://planverdict.vercel.app/) without installing anything. Choose **Try live demo** to inspect a database replacement, then open **Dependencies** or **Cost** to explore its impact. Use sample data on the public site and keep confidential plans local.
 
 ### Compare two plans in the terminal
 

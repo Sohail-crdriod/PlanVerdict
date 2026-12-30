@@ -1,0 +1,17 @@
+.venv/
+.aws/
+.agents/
+.codex/
+.hypothesis/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage*
+*.tsbuildinfo
+**/__pycache__/
+*.tfstate*
+tfplan
+.terraform/
+.env*
+tests/
+docs/
