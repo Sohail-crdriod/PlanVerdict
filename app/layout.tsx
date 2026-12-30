@@ -22,6 +22,9 @@ export const metadata: Metadata = {
   },
   description:
     "Paste a terraform show -json plan and get an explainable pre-merge review: destructive changes, IAM & security findings, blast radius, and AWS monthly cost delta.",
+  other: {
+    "darkreader-lock": "true",
+  },
   openGraph: {
     title: "PlanVerdict — Terraform Plan Change-Review Engine",
     description:
