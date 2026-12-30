@@ -1,0 +1,33 @@
+# PlanVerdict configuration example
+region: us-east-1
+
+# Required tags checked by PV-OPS-001 on taggable AWS resources
+required_tags:
+  - Owner
+  - Environment
+
+# Exit non-zero in CLI / GitHub Action when a non-suppressed finding meets or exceeds this severity
+# Options: critical | high | medium | low | info | none
+fail_on: high
+
+# Cost thresholds for PV-CST-001
+cost:
+  increase_abs_usd: 100
+  increase_pct: 25
+
+# Large change-set threshold for PV-DST-004
+large_change_threshold: 25
+
+# Per-rule overrides (enable/disable or override severity)
+rules:
+  PV-OPS-001:
+    severity: low
+  PV-CST-002:
+    enabled: false
+
+# Audited suppressions — reason is mandatory; expired suppressions are ignored and reported
+suppressions:
+  - rule: PV-SEC-001
+    resource: aws_security_group.bastion
+    reason: "Restricted via subnet NACL; tracked in INFRA-123"
+    expires: 2027-03-31

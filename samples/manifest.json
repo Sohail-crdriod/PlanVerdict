@@ -1,0 +1,74 @@
+[
+  {
+    "id": "prod-db-replacement",
+    "title": "Production DB Replacement",
+    "subtitle": "RDS identifier change forces destroy & recreate",
+    "description": "A production PostgreSQL database is replaced because an immutable attribute (`identifier`) changed, with dependent API servers, SSM parameter, drift, and sensitive values masked.",
+    "region": "us-east-1",
+    "highlights": [
+      "PV-DST-001",
+      "PV-DST-002",
+      "Blast radius",
+      "Cost delta"
+    ]
+  },
+  {
+    "id": "open-bastion",
+    "title": "Open Bastion & SSH Exposure",
+    "subtitle": "0.0.0.0/0 on ports 22 & 5432, IMDSv1",
+    "description": "New bastion host exposing SSH and PostgreSQL to the entire internet, leaving IMDSv2 optional and creating an unencrypted EBS scratch volume.",
+    "region": "us-east-1",
+    "highlights": [
+      "PV-SEC-001",
+      "PV-SEC-006",
+      "PV-SEC-007"
+    ]
+  },
+  {
+    "id": "iam-wildcards",
+    "title": "IAM Wildcard Escalation",
+    "subtitle": "*:*, PassRole, public trust policy",
+    "description": "CI deployer role with an unconditional Principal '*' trust policy, *:* inline policy, AdministratorAccess attachment, privilege-escalation actions, and a static access key.",
+    "region": "us-east-1",
+    "highlights": [
+      "PV-IAM-001",
+      "PV-IAM-003",
+      "PV-IAM-004"
+    ]
+  },
+  {
+    "id": "eks-platform",
+    "title": "EKS Platform Rollout",
+    "subtitle": "VPC, 3 NAT Gateways, EKS & ElastiCache",
+    "description": "Large greenfield EKS deployment in eu-west-1 showcasing multi-AZ NAT Gateway cost, node-group sizing, ElastiCache cost, public EKS endpoint, and dependency graph.",
+    "region": "eu-west-1",
+    "highlights": [
+      "PV-CST-001",
+      "PV-CST-002",
+      "PV-SEC-008"
+    ]
+  },
+  {
+    "id": "s3-public-leak",
+    "title": "S3 Public Bucket Leak",
+    "subtitle": "Public ACL, disabled block, unauth Lambda URL",
+    "description": "Customer export bucket configured with public-read ACL, disabled public access block, Principal '*' bucket policy, and an unauthenticated Lambda function URL in ap-south-1.",
+    "region": "ap-south-1",
+    "highlights": [
+      "PV-SEC-003",
+      "PV-SEC-004",
+      "PV-SEC-009"
+    ]
+  },
+  {
+    "id": "clean-change",
+    "title": "Clean Right-Sizing Change",
+    "subtitle": "Zero findings, lower monthly bill",
+    "description": "Safe tag addition, instance downsize from m6i.large to t3.large, and CloudWatch log retention increased from 30 to 90 days.",
+    "region": "us-east-1",
+    "highlights": [
+      "0 findings",
+      "Cost savings"
+    ]
+  }
+]

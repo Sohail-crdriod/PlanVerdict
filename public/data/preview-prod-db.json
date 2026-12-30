@@ -1,0 +1,516 @@
+{
+  "schema_version": "1",
+  "tool_version": "0.1.0",
+  "plan": {
+    "terraform_version": "1.17.2",
+    "format_version": "1.2",
+    "region": "us-east-1",
+    "resources_total": 9,
+    "resources_changed": 6,
+    "errored": false,
+    "drift_count": 1
+  },
+  "summary": {
+    "create": 1,
+    "update": 4,
+    "delete": 0,
+    "replace": 1,
+    "no_op": 3,
+    "read": 0,
+    "unknown": 0
+  },
+  "severity_counts": {
+    "critical": 1,
+    "high": 2,
+    "medium": 0,
+    "low": 1,
+    "info": 2
+  },
+  "risk": {
+    "score": 100,
+    "band": "critical",
+    "breakdown": [
+      {
+        "label": "Critical findings",
+        "reason": "1 critical finding × 35 pts",
+        "points": 35,
+        "raw_points": 35,
+        "capped": false
+      },
+      {
+        "label": "High findings",
+        "reason": "2 high findings × 18 pts",
+        "points": 36,
+        "raw_points": 36,
+        "capped": false
+      },
+      {
+        "label": "Low findings",
+        "reason": "1 low finding × 2 pts",
+        "points": 2,
+        "raw_points": 2,
+        "capped": false
+      },
+      {
+        "label": "Destructive stateful change",
+        "reason": "1 stateful resource deleted or replaced",
+        "points": 25,
+        "raw_points": null,
+        "capped": false
+      },
+      {
+        "label": "Significant cost increase",
+        "reason": "+$544.04/mo (+132%)",
+        "points": 10,
+        "raw_points": null,
+        "capped": false
+      }
+    ]
+  },
+  "findings": [
+    {
+      "rule_id": "PV-DST-001",
+      "category": "destructive",
+      "severity": "critical",
+      "resource": "aws_db_instance.main",
+      "title": "Stateful resource will be deleted or replaced",
+      "message": "aws_db_instance 'aws_db_instance.main' will be replaced (destroy-before-create). Forced by: identifier. Escalated to critical because deletion_protection is false and skip_final_snapshot is true. 6 dependent resources depend on it.",
+      "why_it_matters": "Destroying or replacing a stateful resource risks permanent data loss and service downtime for every dependent workload.",
+      "remediation": "Confirm snapshots/backups exist, verify whether an in-place change is possible, and consider lifecycle { prevent_destroy = true }.",
+      "evidence": [
+        {
+          "path": "identifier",
+          "before": "prod-orders-db",
+          "after": "prod-orders-db-v2"
+        }
+      ],
+      "references": [
+        "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+      ],
+      "fix_snippet": "lifecycle {\n  prevent_destroy = true\n}",
+      "pre_existing": false,
+      "suppressed": false,
+      "suppression_reason": null,
+      "suppression_expires": null
+    },
+    {
+      "rule_id": "PV-CST-001",
+      "category": "cost",
+      "severity": "high",
+      "resource": "(plan)",
+      "title": "Estimated monthly cost increase exceeds threshold",
+      "message": "Estimated recurring spend increases by +$544.04/mo (+131.8%) ($412.82 → $956.86/mo).",
+      "why_it_matters": "Unexpected recurring spend can silently accumulate after merge unless surfaced during plan review.",
+      "remediation": "Verify instance sizing, Multi-AZ settings, and NAT Gateway counts match expected load and budget.",
+      "evidence": [
+        {
+          "path": "cost.monthly_usd",
+          "before": "$412.82",
+          "after": "$956.86"
+        }
+      ],
+      "references": [],
+      "fix_snippet": null,
+      "pre_existing": false,
+      "suppressed": false,
+      "suppression_reason": null,
+      "suppression_expires": null
+    },
+    {
+      "rule_id": "PV-DST-002",
+      "category": "destructive",
+      "severity": "high",
+      "resource": "aws_db_instance.main",
+      "title": "Data-safety protection regressed",
+      "message": "Data-safety regression detected: backup_retention_period reduced (14 → 7 days).",
+      "why_it_matters": "Disabling deletion protection, Multi-AZ failover, or backups removes safeguards that protect production data from accidental deletion or outages.",
+      "remediation": "Keep deletion_protection = true, multi_az = true for production databases, non-zero backup retention, and skip_final_snapshot = false.",
+      "evidence": [
+        {
+          "path": "backup_retention_period",
+          "before": 14,
+          "after": 7
+        }
+      ],
+      "references": [],
+      "fix_snippet": "deletion_protection     = true\nmulti_az                = true\nskip_final_snapshot     = false\nbackup_retention_period = 7",
+      "pre_existing": false,
+      "suppressed": false,
+      "suppression_reason": null,
+      "suppression_expires": null
+    },
+    {
+      "rule_id": "PV-OPS-002",
+      "category": "ops",
+      "severity": "low",
+      "resource": "aws_cloudwatch_log_group.api",
+      "title": "CloudWatch log group has no retention period",
+      "message": "CloudWatch log group sets no retention_in_days (logs are kept forever).",
+      "why_it_matters": "Log groups without retention_in_days store logs indefinitely, causing quietly growing storage bills and compliance risk.",
+      "remediation": "Set retention_in_days explicitly (for example, 30, 90, or 365 days depending on compliance requirements).",
+      "evidence": [
+        {
+          "path": "retention_in_days",
+          "before": null,
+          "after": null
+        }
+      ],
+      "references": [
+        "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html"
+      ],
+      "fix_snippet": "retention_in_days = 30",
+      "pre_existing": false,
+      "suppressed": false,
+      "suppression_reason": null,
+      "suppression_expires": null
+    },
+    {
+      "rule_id": "PV-CST-003",
+      "category": "cost",
+      "severity": "info",
+      "resource": "(plan)",
+      "title": "Plan contains unpriced resources (partial cost coverage)",
+      "message": "1 changed resource is not covered by the static price estimate (aws_cloudwatch_log_group). Actual bills may be higher.",
+      "why_it_matters": "Cost estimates must never masquerade as complete when usage-driven or unsupported resources are present in the change set.",
+      "remediation": "Review the Cost tab's unpriced list for services billed by requests, storage volume, or data transfer.",
+      "evidence": [
+        {
+          "path": "cost.unpriced_count",
+          "before": null,
+          "after": 1
+        }
+      ],
+      "references": [],
+      "fix_snippet": null,
+      "pre_existing": false,
+      "suppressed": false,
+      "suppression_reason": null,
+      "suppression_expires": null
+    },
+    {
+      "rule_id": "PV-DST-003",
+      "category": "destructive",
+      "severity": "info",
+      "resource": "aws_db_instance.main",
+      "title": "Resource replacement forced by attribute change",
+      "message": "Replaced (destroy then create) due to changes in: identifier.",
+      "why_it_matters": "Explains exactly which immutable attributes forced Terraform to destroy and recreate a resource instead of updating it in place.",
+      "remediation": "If replacement is unintended, revert the listed attribute change or check provider documentation for in-place migration paths.",
+      "evidence": [
+        {
+          "path": "identifier",
+          "before": "prod-orders-db",
+          "after": "prod-orders-db-v2"
+        }
+      ],
+      "references": [],
+      "fix_snippet": null,
+      "pre_existing": false,
+      "suppressed": false,
+      "suppression_reason": null,
+      "suppression_expires": null
+    }
+  ],
+  "suppressed_findings": [],
+  "expired_suppressions": [],
+  "changes": [
+    {
+      "address": "aws_cloudwatch_log_group.api",
+      "module_address": "",
+      "type": "aws_cloudwatch_log_group",
+      "name": "api",
+      "kind": "create",
+      "create_before_destroy": false,
+      "action_reason": null,
+      "replace_paths": [],
+      "dependent_count": 0,
+      "is_stateful": false
+    },
+    {
+      "address": "aws_db_instance.main",
+      "module_address": "",
+      "type": "aws_db_instance",
+      "name": "main",
+      "kind": "replace",
+      "create_before_destroy": false,
+      "action_reason": "replace_because_cannot_update",
+      "replace_paths": [
+        "identifier"
+      ],
+      "dependent_count": 6,
+      "is_stateful": true
+    },
+    {
+      "address": "aws_instance.api_a",
+      "module_address": "",
+      "type": "aws_instance",
+      "name": "api_a",
+      "kind": "update",
+      "create_before_destroy": false,
+      "action_reason": null,
+      "replace_paths": [],
+      "dependent_count": 0,
+      "is_stateful": false
+    },
+    {
+      "address": "aws_instance.api_b",
+      "module_address": "",
+      "type": "aws_instance",
+      "name": "api_b",
+      "kind": "update",
+      "create_before_destroy": false,
+      "action_reason": null,
+      "replace_paths": [],
+      "dependent_count": 0,
+      "is_stateful": false
+    },
+    {
+      "address": "aws_security_group.db",
+      "module_address": "",
+      "type": "aws_security_group",
+      "name": "db",
+      "kind": "update",
+      "create_before_destroy": false,
+      "action_reason": null,
+      "replace_paths": [],
+      "dependent_count": 7,
+      "is_stateful": false
+    },
+    {
+      "address": "aws_ssm_parameter.db_url",
+      "module_address": "",
+      "type": "aws_ssm_parameter",
+      "name": "db_url",
+      "kind": "update",
+      "create_before_destroy": false,
+      "action_reason": null,
+      "replace_paths": [],
+      "dependent_count": 0,
+      "is_stateful": false
+    }
+  ],
+  "drift": [
+    {
+      "address": "aws_security_group.db",
+      "type": "aws_security_group",
+      "name": "db",
+      "actions": [
+        "update"
+      ]
+    }
+  ],
+  "cost": {
+    "currency": "USD",
+    "region": "us-east-1",
+    "hours_per_month": 730,
+    "monthly_before": 412.82,
+    "monthly_after": 956.86,
+    "delta": 544.04,
+    "delta_pct": 131.8,
+    "snapshot_date": "2026-12-21",
+    "pricing_source": "AWS Price List Bulk API snapshot (On-Demand, Linux, Shared tenancy, 730 h/mo)",
+    "assumptions": [
+      "Region: us-east-1",
+      "Hours per month: 730",
+      "Pricing model: On-Demand, Linux, Shared tenancy (no Spot, Savings Plans, or free tier)",
+      "Usage-based costs (data transfer, requests, LCUs, Lambda invocations, S3 storage) are excluded"
+    ],
+    "lines": [
+      {
+        "address": "aws_db_instance.main",
+        "type": "aws_db_instance",
+        "action": "replace",
+        "monthly_before": 272.66,
+        "monthly_after": 816.7,
+        "delta": 544.04,
+        "confidence": "priced",
+        "details": "db.r6g.xlarge Multi-AZ + 250 GB gp3",
+        "region": "us-east-1"
+      },
+      {
+        "address": "aws_instance.api_a",
+        "type": "aws_instance",
+        "action": "update",
+        "monthly_before": 70.08,
+        "monthly_after": 70.08,
+        "delta": 0.0,
+        "confidence": "priced",
+        "details": "m6i.large ($0.0960/h)",
+        "region": "us-east-1"
+      },
+      {
+        "address": "aws_instance.api_b",
+        "type": "aws_instance",
+        "action": "update",
+        "monthly_before": 70.08,
+        "monthly_after": 70.08,
+        "delta": 0.0,
+        "confidence": "priced",
+        "details": "m6i.large ($0.0960/h)",
+        "region": "us-east-1"
+      }
+    ],
+    "unpriced": [
+      {
+        "address": "aws_cloudwatch_log_group.api",
+        "type": "aws_cloudwatch_log_group",
+        "reason": "Ingestion and retention volume depend on runtime logs."
+      }
+    ]
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "aws_cloudwatch_log_group.api",
+        "label": "aws_cloudwatch_log_group.api",
+        "type": "aws_cloudwatch_log_group",
+        "module_address": "",
+        "action": "create",
+        "mode": "managed",
+        "is_stateful": false,
+        "dependent_count": 0
+      },
+      {
+        "id": "aws_db_instance.main",
+        "label": "aws_db_instance.main",
+        "type": "aws_db_instance",
+        "module_address": "",
+        "action": "replace",
+        "mode": "managed",
+        "is_stateful": true,
+        "dependent_count": 6
+      },
+      {
+        "id": "aws_instance.api_a",
+        "label": "aws_instance.api_a",
+        "type": "aws_instance",
+        "module_address": "",
+        "action": "update",
+        "mode": "managed",
+        "is_stateful": false,
+        "dependent_count": 0
+      },
+      {
+        "id": "aws_instance.api_b",
+        "label": "aws_instance.api_b",
+        "type": "aws_instance",
+        "module_address": "",
+        "action": "update",
+        "mode": "managed",
+        "is_stateful": false,
+        "dependent_count": 0
+      },
+      {
+        "id": "aws_instance.worker",
+        "label": "aws_instance.worker",
+        "type": "aws_instance",
+        "module_address": "",
+        "action": "no-op",
+        "mode": "managed",
+        "is_stateful": false,
+        "dependent_count": 0
+      },
+      {
+        "id": "aws_lb.api",
+        "label": "aws_lb.api",
+        "type": "aws_lb",
+        "module_address": "",
+        "action": "no-op",
+        "mode": "managed",
+        "is_stateful": false,
+        "dependent_count": 0
+      },
+      {
+        "id": "aws_security_group.db",
+        "label": "aws_security_group.db",
+        "type": "aws_security_group",
+        "module_address": "",
+        "action": "update",
+        "mode": "managed",
+        "is_stateful": false,
+        "dependent_count": 7
+      },
+      {
+        "id": "aws_ssm_parameter.db_url",
+        "label": "aws_ssm_parameter.db_url",
+        "type": "aws_ssm_parameter",
+        "module_address": "",
+        "action": "update",
+        "mode": "managed",
+        "is_stateful": false,
+        "dependent_count": 0
+      },
+      {
+        "id": "aws_vpc.main",
+        "label": "aws_vpc.main",
+        "type": "aws_vpc",
+        "module_address": "",
+        "action": "no-op",
+        "mode": "managed",
+        "is_stateful": false,
+        "dependent_count": 0
+      }
+    ],
+    "edges": [
+      {
+        "source": "aws_security_group.db",
+        "target": "aws_vpc.main"
+      },
+      {
+        "source": "aws_db_instance.main",
+        "target": "aws_security_group.db"
+      },
+      {
+        "source": "aws_instance.api_a",
+        "target": "aws_db_instance.main"
+      },
+      {
+        "source": "aws_instance.api_b",
+        "target": "aws_db_instance.main"
+      },
+      {
+        "source": "aws_instance.worker",
+        "target": "aws_db_instance.main"
+      },
+      {
+        "source": "aws_lb.api",
+        "target": "aws_instance.api_a"
+      },
+      {
+        "source": "aws_lb.api",
+        "target": "aws_instance.api_b"
+      },
+      {
+        "source": "aws_ssm_parameter.db_url",
+        "target": "aws_db_instance.main"
+      },
+      {
+        "source": "aws_cloudwatch_log_group.api",
+        "target": "aws_instance.api_a"
+      }
+    ],
+    "impact": {
+      "aws_security_group.db": [
+        "aws_cloudwatch_log_group.api",
+        "aws_db_instance.main",
+        "aws_instance.api_a",
+        "aws_instance.api_b",
+        "aws_instance.worker",
+        "aws_lb.api",
+        "aws_ssm_parameter.db_url"
+      ],
+      "aws_db_instance.main": [
+        "aws_cloudwatch_log_group.api",
+        "aws_instance.api_a",
+        "aws_instance.api_b",
+        "aws_instance.worker",
+        "aws_lb.api",
+        "aws_ssm_parameter.db_url"
+      ]
+    },
+    "collapsed_hint": false
+  },
+  "warnings": [
+    "Drift detected on 1 resource(s) outside Terraform state."
+  ]
+}

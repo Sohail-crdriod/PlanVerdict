@@ -1,0 +1,445 @@
+{
+  "count": 26,
+  "rules": [
+    {
+      "id": "PV-CST-001",
+      "category": "cost",
+      "title": "Estimated monthly cost increase exceeds threshold",
+      "severity": "medium",
+      "resource_types": [],
+      "rationale": "Unexpected recurring spend can silently accumulate after merge unless surfaced during plan review.",
+      "remediation": "Verify instance sizing, Multi-AZ settings, and NAT Gateway counts match expected load and budget.",
+      "false_positive_notes": "Based on a static On-Demand snapshot (730 h/mo); Reserved Instances and Savings Plans are not reflected.",
+      "references": [],
+      "scope": "plan"
+    },
+    {
+      "id": "PV-CST-002",
+      "category": "cost",
+      "title": "NAT Gateway created (always-on hourly cost)",
+      "severity": "low",
+      "resource_types": [
+        "aws_nat_gateway"
+      ],
+      "rationale": "Each NAT Gateway incurs a fixed hourly charge plus per-GB data processing fees, typically deployed one per Availability Zone.",
+      "remediation": "Use VPC Gateway Endpoints for S3/DynamoDB to avoid data-processing charges, or consolidate to a single NAT Gateway in non-production environments.",
+      "false_positive_notes": "",
+      "references": [
+        "https://aws.amazon.com/vpc/pricing/"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-CST-003",
+      "category": "cost",
+      "title": "Plan contains unpriced resources (partial cost coverage)",
+      "severity": "info",
+      "resource_types": [],
+      "rationale": "Cost estimates must never masquerade as complete when usage-driven or unsupported resources are present in the change set.",
+      "remediation": "Review the Cost tab's unpriced list for services billed by requests, storage volume, or data transfer.",
+      "false_positive_notes": "",
+      "references": [],
+      "scope": "plan"
+    },
+    {
+      "id": "PV-DST-001",
+      "category": "destructive",
+      "title": "Stateful resource will be deleted or replaced",
+      "severity": "high",
+      "resource_types": [
+        "aws_db_instance",
+        "aws_dynamodb_table",
+        "aws_ebs_volume",
+        "aws_efs_file_system",
+        "aws_eks_cluster",
+        "aws_elasticache_cluster",
+        "aws_elasticache_replication_group",
+        "aws_kms_key",
+        "aws_rds_cluster",
+        "aws_s3_bucket"
+      ],
+      "rationale": "Destroying or replacing a stateful resource risks permanent data loss and service downtime for every dependent workload.",
+      "remediation": "Confirm snapshots/backups exist, verify whether an in-place change is possible, and consider lifecycle { prevent_destroy = true }.",
+      "false_positive_notes": "",
+      "references": [
+        "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-DST-002",
+      "category": "destructive",
+      "title": "Data-safety protection regressed",
+      "severity": "high",
+      "resource_types": [
+        "aws_db_instance",
+        "aws_rds_cluster",
+        "aws_dynamodb_table"
+      ],
+      "rationale": "Disabling deletion protection, Multi-AZ failover, or backups removes safeguards that protect production data from accidental deletion or outages.",
+      "remediation": "Keep deletion_protection = true, multi_az = true for production databases, non-zero backup retention, and skip_final_snapshot = false.",
+      "false_positive_notes": "",
+      "references": [],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-DST-003",
+      "category": "destructive",
+      "title": "Resource replacement forced by attribute change",
+      "severity": "info",
+      "resource_types": [
+        "*"
+      ],
+      "rationale": "Explains exactly which immutable attributes forced Terraform to destroy and recreate a resource instead of updating it in place.",
+      "remediation": "If replacement is unintended, revert the listed attribute change or check provider documentation for in-place migration paths.",
+      "false_positive_notes": "",
+      "references": [],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-DST-004",
+      "category": "destructive",
+      "title": "Large change set in a single plan",
+      "severity": "medium",
+      "resource_types": [],
+      "rationale": "Large applies are harder to review thoroughly and increase the chance of cascading failures or partial-apply state drift.",
+      "remediation": "Split unrelated changes into smaller, focused pull requests or separate Terraform state workspaces.",
+      "false_positive_notes": "Initial environment bootstraps legitimately create many resources at once.",
+      "references": [],
+      "scope": "plan"
+    },
+    {
+      "id": "PV-IAM-001",
+      "category": "iam",
+      "title": "IAM policy grants full wildcard (*:*) permissions",
+      "severity": "critical",
+      "resource_types": [
+        "aws_iam_policy",
+        "aws_iam_role_policy",
+        "aws_iam_user_policy",
+        "aws_iam_group_policy"
+      ],
+      "rationale": "Allowing Action '*' on Resource '*' grants unrestricted administrative control across every AWS service in the account.",
+      "remediation": "Replace '*' with the exact actions and resource ARNs required by the workload.",
+      "false_positive_notes": "",
+      "references": [
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-IAM-002",
+      "category": "iam",
+      "title": "IAM policy grants service-wide wildcard on all resources",
+      "severity": "high",
+      "resource_types": [
+        "aws_iam_policy",
+        "aws_iam_role_policy",
+        "aws_iam_user_policy",
+        "aws_iam_group_policy"
+      ],
+      "rationale": "Service wildcards like 's3:*' or 'iam:*' on Resource '*' grant destructive and administrative actions across every resource in that service.",
+      "remediation": "Scope actions to the minimal read/write subset and bind Resource to specific ARNs or prefixes.",
+      "false_positive_notes": "",
+      "references": [
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-IAM-003",
+      "category": "iam",
+      "title": "IAM policy permits privilege-escalation actions on *",
+      "severity": "high",
+      "resource_types": [
+        "aws_iam_policy",
+        "aws_iam_role_policy",
+        "aws_iam_user_policy",
+        "aws_iam_group_policy"
+      ],
+      "rationale": "Actions such as iam:PassRole, iam:CreatePolicyVersion, and iam:AttachRolePolicy on '*' allow a principal to escalate to administrator privileges.",
+      "remediation": "Restrict Resource to specific role/policy ARNs and add Condition keys such as iam:PassedToService or permissions boundaries.",
+      "false_positive_notes": "CI/CD deployment roles may need scoped iam:PassRole; restrict it with iam:PassedToService.",
+      "references": [
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-IAM-004",
+      "category": "iam",
+      "title": "IAM role trust policy allows any principal without condition",
+      "severity": "critical",
+      "resource_types": [
+        "aws_iam_role"
+      ],
+      "rationale": "An assume_role_policy allowing Principal '*' with no Condition allows any AWS account or external identity to assume the role.",
+      "remediation": "Restrict Principal to explicit AWS account ARNs or service principals, and enforce aws:SourceAccount or sts:ExternalId conditions.",
+      "false_positive_notes": "",
+      "references": [
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-IAM-005",
+      "category": "iam",
+      "title": "AdministratorAccess managed policy is attached",
+      "severity": "high",
+      "resource_types": [
+        "aws_iam_role_policy_attachment",
+        "aws_iam_user_policy_attachment",
+        "aws_iam_group_policy_attachment"
+      ],
+      "rationale": "Attaching AWS's AdministratorAccess managed policy grants unrestricted full-account permissions to the target identity.",
+      "remediation": "Replace AdministratorAccess with scoped job-function or custom least-privilege policies.",
+      "false_positive_notes": "",
+      "references": [
+        "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AdministratorAccess.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-IAM-006",
+      "category": "iam",
+      "title": "Long-lived IAM user access key created",
+      "severity": "medium",
+      "resource_types": [
+        "aws_iam_access_key"
+      ],
+      "rationale": "Static IAM access keys do not expire automatically and frequently leak through code commits, logs, or state files.",
+      "remediation": "Prefer short-lived credentials via IAM roles, IAM Identity Center (SSO), or OIDC federation (e.g., GitHub Actions OIDC).",
+      "false_positive_notes": "",
+      "references": [
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#use-roles-with-temporary-credentials"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-OPS-001",
+      "category": "ops",
+      "title": "Taggable resource is missing required tags",
+      "severity": "low",
+      "resource_types": [
+        "aws_instance",
+        "aws_db_instance",
+        "aws_rds_cluster",
+        "aws_s3_bucket",
+        "aws_ebs_volume",
+        "aws_vpc",
+        "aws_nat_gateway",
+        "aws_lb",
+        "aws_alb",
+        "aws_eks_cluster",
+        "aws_dynamodb_table",
+        "aws_efs_file_system",
+        "aws_elasticache_cluster"
+      ],
+      "rationale": "Consistent tagging enables cost allocation, incident ownership lookup, and automated lifecycle policies.",
+      "remediation": "Add the missing tag keys (configured via required_tags in planverdict.yml) to the resource or provider default_tags.",
+      "false_positive_notes": "Provider-level default_tags are usually merged into tags_all; this rule checks both tags and tags_all.",
+      "references": [],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-OPS-002",
+      "category": "ops",
+      "title": "CloudWatch log group has no retention period",
+      "severity": "low",
+      "resource_types": [
+        "aws_cloudwatch_log_group"
+      ],
+      "rationale": "Log groups without retention_in_days store logs indefinitely, causing quietly growing storage bills and compliance risk.",
+      "remediation": "Set retention_in_days explicitly (for example, 30, 90, or 365 days depending on compliance requirements).",
+      "false_positive_notes": "",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-OPS-003",
+      "category": "ops",
+      "title": "DynamoDB table lacks point-in-time recovery",
+      "severity": "low",
+      "resource_types": [
+        "aws_dynamodb_table"
+      ],
+      "rationale": "Point-in-time recovery (PITR) provides continuous backups for up to 35 days, guarding against accidental writes or deletes.",
+      "remediation": "Enable point_in_time_recovery { enabled = true } on production DynamoDB tables.",
+      "false_positive_notes": "",
+      "references": [
+        "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/PointInTimeRecovery.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-SEC-001",
+      "category": "security",
+      "title": "Security group exposes a sensitive port to the internet",
+      "severity": "critical",
+      "resource_types": [
+        "aws_security_group",
+        "aws_security_group_rule",
+        "aws_vpc_security_group_ingress_rule"
+      ],
+      "rationale": "Admin and database ports reachable from 0.0.0.0/0 or ::/0 are continuously scanned and attacked within minutes of exposure.",
+      "remediation": "Restrict CIDR blocks to known corporate/VPN ranges, or replace direct SSH/RDP with AWS Systems Manager Session Manager.",
+      "false_positive_notes": "Public bastion hosts protected by strict host auth or NACL rules may intentionally expose port 22; suppress with an expiring reason.",
+      "references": [
+        "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-SEC-002",
+      "category": "security",
+      "title": "Security group allows all protocols or ports from the internet",
+      "severity": "high",
+      "resource_types": [
+        "aws_security_group",
+        "aws_security_group_rule",
+        "aws_vpc_security_group_ingress_rule"
+      ],
+      "rationale": "Wildcard ingress rules (protocol -1 or ports 0-65535) expose every listening service on attached workloads to the public internet.",
+      "remediation": "Explicitly allow only required TCP/UDP ports and narrow source CIDRs to least-privilege ranges.",
+      "false_positive_notes": "Rarely needed except on specialized network appliances behind strict upstream filtering.",
+      "references": [
+        "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-SEC-003",
+      "category": "security",
+      "title": "S3 public access block disabled or public ACL configured",
+      "severity": "high",
+      "resource_types": [
+        "aws_s3_bucket_public_access_block",
+        "aws_s3_bucket_acl"
+      ],
+      "rationale": "Disabling S3 Block Public Access or applying a public-read/public-read-write ACL can expose private objects to anyone on the internet.",
+      "remediation": "Keep all four public access block flags set to true and use private ACLs (or disable ACLs with BucketOwnerEnforced).",
+      "false_positive_notes": "Intentionally public static asset buckets should still prefer CloudFront with OAC; suppress if direct public S3 hosting is required.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-SEC-004",
+      "category": "security",
+      "title": "S3 bucket policy allows anonymous public principal",
+      "severity": "high",
+      "resource_types": [
+        "aws_s3_bucket_policy"
+      ],
+      "rationale": "An Allow statement with Principal '*' and no restricting Condition grants public access to anyone who discovers the bucket name.",
+      "remediation": "Scope Principal to specific AWS accounts/roles, or add a Condition such as aws:SourceVpce, aws:SourceIp, or CloudFront OAC.",
+      "false_positive_notes": "Deny statements using Principal '*' (e.g., enforcing HTTPS) are safe and ignored by this rule.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-SEC-005",
+      "category": "security",
+      "title": "RDS instance is publicly accessible",
+      "severity": "high",
+      "resource_types": [
+        "aws_db_instance"
+      ],
+      "rationale": "Setting publicly_accessible = true assigns a public IP and DNS name to the database, increasing exposure to brute-force and exploit attempts.",
+      "remediation": "Set publicly_accessible = false and place databases in private subnets accessed via application servers or a bastion/VPN.",
+      "false_positive_notes": "",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-SEC-006",
+      "category": "security",
+      "title": "Storage encryption at rest is disabled",
+      "severity": "medium",
+      "resource_types": [
+        "aws_db_instance",
+        "aws_ebs_volume",
+        "aws_efs_file_system"
+      ],
+      "rationale": "Unencrypted disks, databases, and file systems risk data exposure if underlying storage or snapshots are misrouted or shared.",
+      "remediation": "Enable encryption at rest (storage_encrypted = true for RDS, encrypted = true for EBS/EFS). Note: enabling encryption on existing RDS/EBS forces replacement.",
+      "false_positive_notes": "",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-SEC-007",
+      "category": "security",
+      "title": "EC2 instance or launch template does not require IMDSv2",
+      "severity": "medium",
+      "resource_types": [
+        "aws_instance",
+        "aws_launch_template"
+      ],
+      "rationale": "IMDSv1 is vulnerable to SSRF attacks that can steal temporary IAM role credentials from the instance metadata endpoint.",
+      "remediation": "Set metadata_options.http_tokens = 'required' to enforce session-oriented IMDSv2.",
+      "false_positive_notes": "Legacy software that does not support IMDSv2 headers may temporarily need 'optional'.",
+      "references": [
+        "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-SEC-008",
+      "category": "security",
+      "title": "EKS cluster public endpoint is open to 0.0.0.0/0",
+      "severity": "medium",
+      "resource_types": [
+        "aws_eks_cluster"
+      ],
+      "rationale": "Leaving the Kubernetes API server reachable from the entire internet broadens the attack surface against control-plane authentication.",
+      "remediation": "Restrict public_access_cidrs to known CI/VPN ranges, or disable endpoint_public_access and reach the API via private endpoint/VPN.",
+      "false_positive_notes": "",
+      "references": [
+        "https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-SEC-009",
+      "category": "security",
+      "title": "Lambda function URL has no authentication",
+      "severity": "high",
+      "resource_types": [
+        "aws_lambda_function_url"
+      ],
+      "rationale": "Setting authorization_type = 'NONE' exposes the Lambda invocation endpoint publicly to unauthenticated requests and potential cost spikes.",
+      "remediation": "Use authorization_type = 'AWS_IAM', or front the function with API Gateway / CloudFront with WAF and authentication.",
+      "false_positive_notes": "Webhook receivers that verify cryptographic signatures inside application code may intentionally use NONE.",
+      "references": [
+        "https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html"
+      ],
+      "scope": "resource"
+    },
+    {
+      "id": "PV-SEC-010",
+      "category": "security",
+      "title": "KMS key automatic rotation is disabled",
+      "severity": "low",
+      "resource_types": [
+        "aws_kms_key"
+      ],
+      "rationale": "Enabling annual key rotation reduces the blast radius of a compromised key without requiring applications to update aliases.",
+      "remediation": "Set enable_key_rotation = true on symmetric encryption KMS keys.",
+      "false_positive_notes": "Asymmetric keys and imported key material do not support automatic AWS KMS rotation.",
+      "references": [
+        "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+      ],
+      "scope": "resource"
+    }
+  ]
+}

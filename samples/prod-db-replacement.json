@@ -1,0 +1,465 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.2",
+  "applyable": true,
+  "complete": true,
+  "errored": false,
+  "resource_changes": [
+    {
+      "address": "aws_vpc.main",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_vpc",
+      "name": "main",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "cidr_block": "10.0.0.0/16"
+        },
+        "after": {
+          "cidr_block": "10.0.0.0/16"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_security_group.db",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "db",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "prod-db-sg"
+        },
+        "after": {
+          "name": "prod-db-sg",
+          "description": "Orders DB access"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_db_instance.main",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "main",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "before": {
+          "identifier": "prod-orders-db",
+          "engine": "postgres",
+          "engine_version": "15.4",
+          "instance_class": "db.m5.large",
+          "allocated_storage": 100,
+          "storage_type": "gp3",
+          "multi_az": true,
+          "storage_encrypted": true,
+          "publicly_accessible": false,
+          "deletion_protection": false,
+          "skip_final_snapshot": true,
+          "backup_retention_period": 14,
+          "password": "OLD_REDACTED_PASSWORD",
+          "tags": {
+            "Owner": "platform",
+            "Environment": "prod"
+          }
+        },
+        "after": {
+          "identifier": "prod-orders-db-v2",
+          "engine": "postgres",
+          "engine_version": "16.3",
+          "instance_class": "db.r6g.xlarge",
+          "allocated_storage": 250,
+          "storage_type": "gp3",
+          "multi_az": true,
+          "storage_encrypted": true,
+          "publicly_accessible": false,
+          "deletion_protection": false,
+          "skip_final_snapshot": true,
+          "backup_retention_period": 7,
+          "password": "NEW_REDACTED_PASSWORD",
+          "tags": {
+            "Owner": "platform",
+            "Environment": "prod"
+          }
+        },
+        "after_unknown": {
+          "endpoint": true,
+          "arn": true
+        },
+        "before_sensitive": {
+          "password": true
+        },
+        "after_sensitive": {
+          "password": true
+        },
+        "replace_paths": [
+          [
+            "identifier"
+          ]
+        ]
+      },
+      "action_reason": "replace_because_cannot_update"
+    },
+    {
+      "address": "aws_instance.api_a",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "api_a",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "instance_type": "m6i.large",
+          "metadata_options": [
+            {
+              "http_tokens": "required"
+            }
+          ],
+          "tags": {
+            "Owner": "platform",
+            "Environment": "prod"
+          }
+        },
+        "after": {
+          "instance_type": "m6i.large",
+          "metadata_options": [
+            {
+              "http_tokens": "required"
+            }
+          ],
+          "tags": {
+            "Owner": "platform",
+            "Environment": "prod",
+            "DbHost": "prod-orders-db-v2"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_instance.api_b",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "api_b",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "instance_type": "m6i.large",
+          "metadata_options": [
+            {
+              "http_tokens": "required"
+            }
+          ],
+          "tags": {
+            "Owner": "platform",
+            "Environment": "prod"
+          }
+        },
+        "after": {
+          "instance_type": "m6i.large",
+          "metadata_options": [
+            {
+              "http_tokens": "required"
+            }
+          ],
+          "tags": {
+            "Owner": "platform",
+            "Environment": "prod",
+            "DbHost": "prod-orders-db-v2"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_instance.worker",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "instance_type": "t3.large",
+          "metadata_options": [
+            {
+              "http_tokens": "required"
+            }
+          ]
+        },
+        "after": {
+          "instance_type": "t3.large",
+          "metadata_options": [
+            {
+              "http_tokens": "required"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_lb.api",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_lb",
+      "name": "api",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "load_balancer_type": "application"
+        },
+        "after": {
+          "load_balancer_type": "application"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_cloudwatch_log_group.api",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_cloudwatch_log_group",
+      "name": "api",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "/prod/orders-api",
+          "retention_in_days": null
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_ssm_parameter.db_url",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_ssm_parameter",
+      "name": "db_url",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "/prod/db-url",
+          "value": "OLD_SECRET_VALUE"
+        },
+        "after": {
+          "name": "/prod/db-url",
+          "value": "NEW_SECRET_VALUE"
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "value": true
+        },
+        "after_sensitive": {
+          "value": true
+        },
+        "replace_paths": []
+      }
+    }
+  ],
+  "resource_drift": [
+    {
+      "address": "aws_security_group.db",
+      "type": "aws_security_group",
+      "name": "db",
+      "change": {
+        "actions": [
+          "update"
+        ]
+      }
+    }
+  ],
+  "configuration": {
+    "provider_config": {
+      "aws": {
+        "name": "aws",
+        "full_name": "registry.terraform.io/hashicorp/aws",
+        "expressions": {
+          "region": {
+            "constant_value": "us-east-1"
+          }
+        }
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_vpc.main",
+          "mode": "managed",
+          "type": "aws_vpc",
+          "name": "main",
+          "provider_config_key": "aws",
+          "expressions": {}
+        },
+        {
+          "address": "aws_security_group.db",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "db",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_vpc.main.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_db_instance.main",
+          "mode": "managed",
+          "type": "aws_db_instance",
+          "name": "main",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_security_group.db.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_instance.api_a",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "api_a",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_db_instance.main.endpoint"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_instance.api_b",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "api_b",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_db_instance.main.endpoint"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_instance.worker",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "worker",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_db_instance.main.endpoint"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_lb.api",
+          "mode": "managed",
+          "type": "aws_lb",
+          "name": "api",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_instance.api_a.id",
+                "aws_instance.api_b.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_ssm_parameter.db_url",
+          "mode": "managed",
+          "type": "aws_ssm_parameter",
+          "name": "db_url",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_db_instance.main.endpoint"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.api",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "api",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_instance.api_a.id"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

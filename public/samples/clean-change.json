@@ -1,0 +1,206 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.2",
+  "applyable": true,
+  "complete": true,
+  "errored": false,
+  "resource_changes": [
+    {
+      "address": "aws_instance.app",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "app",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "instance_type": "m6i.large",
+          "metadata_options": [
+            {
+              "http_tokens": "required"
+            }
+          ],
+          "tags": {
+            "Owner": "checkout",
+            "Environment": "prod"
+          }
+        },
+        "after": {
+          "instance_type": "t3.large",
+          "metadata_options": [
+            {
+              "http_tokens": "required"
+            }
+          ],
+          "tags": {
+            "Owner": "checkout",
+            "Environment": "prod",
+            "CostCenter": "cc-401"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_ebs_volume.data",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_ebs_volume",
+      "name": "data",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "type": "gp3",
+          "size": 100,
+          "encrypted": true,
+          "tags": {
+            "Owner": "checkout",
+            "Environment": "prod"
+          }
+        },
+        "after": {
+          "type": "gp3",
+          "size": 100,
+          "encrypted": true,
+          "tags": {
+            "Owner": "checkout",
+            "Environment": "prod",
+            "CostCenter": "cc-401"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_cloudwatch_log_group.app",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_cloudwatch_log_group",
+      "name": "app",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "/prod/checkout",
+          "retention_in_days": 30
+        },
+        "after": {
+          "name": "/prod/checkout",
+          "retention_in_days": 90
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_kms_key.app",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_kms_key",
+      "name": "app",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+          "enable_key_rotation": true
+        },
+        "after": {
+          "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+          "enable_key_rotation": true,
+          "description": "Checkout app encryption key"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    }
+  ],
+  "resource_drift": [],
+  "configuration": {
+    "provider_config": {
+      "aws": {
+        "name": "aws",
+        "full_name": "registry.terraform.io/hashicorp/aws",
+        "expressions": {
+          "region": {
+            "constant_value": "us-east-1"
+          }
+        }
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_kms_key.app",
+          "mode": "managed",
+          "type": "aws_kms_key",
+          "name": "app",
+          "provider_config_key": "aws",
+          "expressions": {}
+        },
+        {
+          "address": "aws_ebs_volume.data",
+          "mode": "managed",
+          "type": "aws_ebs_volume",
+          "name": "data",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_kms_key.app.arn"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_instance.app",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "app",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_ebs_volume.data.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.app",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "app",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_instance.app.id"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.2",
+  "applyable": true,
+  "complete": true,
+  "errored": false,
+  "resource_changes": [
+    {
+      "address": "aws_iam_role.deployer",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_iam_role",
+      "name": "deployer",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "ci-deployer",
+          "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": \"*\", \"Action\": \"sts:AssumeRole\"}]}"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_iam_role_policy.full_admin",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_iam_role_policy",
+      "name": "full_admin",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "allow-everything",
+          "role": "ci-deployer",
+          "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"*\", \"Resource\": \"*\"}]}"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_iam_policy.privesc_helper",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_iam_policy",
+      "name": "privesc_helper",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "role-manager",
+          "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"iam:PassRole\", \"iam:AttachRolePolicy\", \"iam:CreatePolicyVersion\"], \"Resource\": \"*\"}, {\"Effect\": \"Allow\", \"Action\": [\"s3:*\"], \"Resource\": \"*\"}]}"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_iam_role_policy_attachment.admin",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_iam_role_policy_attachment",
+      "name": "admin",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "role": "ci-deployer",
+          "policy_arn": "arn:aws:iam::aws:policy/AdministratorAccess"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_iam_access_key.ci_bot",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_iam_access_key",
+      "name": "ci_bot",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "user": "ci-legacy-bot",
+          "secret": "REDACTED_SECRET_KEY"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {
+          "secret": true
+        },
+        "replace_paths": []
+      }
+    }
+  ],
+  "resource_drift": [],
+  "configuration": {
+    "provider_config": {
+      "aws": {
+        "name": "aws",
+        "full_name": "registry.terraform.io/hashicorp/aws",
+        "expressions": {
+          "region": {
+            "constant_value": "us-east-1"
+          }
+        }
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_iam_role.deployer",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "deployer",
+          "provider_config_key": "aws",
+          "expressions": {}
+        },
+        {
+          "address": "aws_iam_role_policy.full_admin",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "full_admin",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_iam_role.deployer.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_iam_policy.privesc_helper",
+          "mode": "managed",
+          "type": "aws_iam_policy",
+          "name": "privesc_helper",
+          "provider_config_key": "aws",
+          "expressions": {}
+        },
+        {
+          "address": "aws_iam_role_policy_attachment.admin",
+          "mode": "managed",
+          "type": "aws_iam_role_policy_attachment",
+          "name": "admin",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_iam_role.deployer.name"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_iam_access_key.ci_bot",
+          "mode": "managed",
+          "type": "aws_iam_access_key",
+          "name": "ci_bot",
+          "provider_config_key": "aws",
+          "expressions": {}
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,554 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.2",
+  "applyable": true,
+  "complete": true,
+  "errored": false,
+  "resource_changes": [
+    {
+      "address": "aws_vpc.eks",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_vpc",
+      "name": "eks",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "cidr_block": "10.20.0.0/16",
+          "tags": {
+            "Owner": "sre",
+            "Environment": "prod"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_subnet.pub_a",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_subnet",
+      "name": "pub_a",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "cidr_block": "10.20.1.0/24",
+          "availability_zone": "eu-west-1a"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_subnet.pub_b",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_subnet",
+      "name": "pub_b",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "cidr_block": "10.20.2.0/24",
+          "availability_zone": "eu-west-1b"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_subnet.pub_c",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_subnet",
+      "name": "pub_c",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "cidr_block": "10.20.3.0/24",
+          "availability_zone": "eu-west-1c"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_nat_gateway.az[0]",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_nat_gateway",
+      "name": "az",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "subnet_id": "subnet-a",
+          "tags": {
+            "Owner": "sre",
+            "Environment": "prod"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      },
+      "index": 0
+    },
+    {
+      "address": "aws_nat_gateway.az[1]",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_nat_gateway",
+      "name": "az",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "subnet_id": "subnet-b",
+          "tags": {
+            "Owner": "sre",
+            "Environment": "prod"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      },
+      "index": 1
+    },
+    {
+      "address": "aws_nat_gateway.az[2]",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_nat_gateway",
+      "name": "az",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "subnet_id": "subnet-c",
+          "tags": {
+            "Owner": "sre",
+            "Environment": "prod"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      },
+      "index": 2
+    },
+    {
+      "address": "aws_eip.nat[0]",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_eip",
+      "name": "nat",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "domain": "vpc"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      },
+      "index": 0
+    },
+    {
+      "address": "aws_eip.nat[1]",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_eip",
+      "name": "nat",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "domain": "vpc"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      },
+      "index": 1
+    },
+    {
+      "address": "aws_eip.nat[2]",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_eip",
+      "name": "nat",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "domain": "vpc"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      },
+      "index": 2
+    },
+    {
+      "address": "aws_eks_cluster.core",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_eks_cluster",
+      "name": "core",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "core-prod",
+          "version": "1.32",
+          "vpc_config": [
+            {
+              "endpoint_public_access": true,
+              "public_access_cidrs": [
+                "0.0.0.0/0"
+              ]
+            }
+          ],
+          "tags": {
+            "Owner": "sre",
+            "Environment": "prod"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_eks_node_group.general",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_eks_node_group",
+      "name": "general",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "cluster_name": "core-prod",
+          "instance_types": [
+            "m6i.xlarge"
+          ],
+          "scaling_config": [
+            {
+              "desired_size": 4,
+              "min_size": 2,
+              "max_size": 8
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_lb.ingress",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_lb",
+      "name": "ingress",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "load_balancer_type": "application",
+          "tags": {
+            "Owner": "sre",
+            "Environment": "prod"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_elasticache_cluster.sessions",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_elasticache_cluster",
+      "name": "sessions",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "engine": "redis",
+          "node_type": "cache.r6g.large",
+          "num_cache_nodes": 2,
+          "tags": {
+            "Owner": "sre",
+            "Environment": "prod"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_cloudwatch_log_group.eks",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_cloudwatch_log_group",
+      "name": "eks",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "/aws/eks/core-prod/cluster",
+          "retention_in_days": 90
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    }
+  ],
+  "resource_drift": [],
+  "configuration": {
+    "provider_config": {
+      "aws": {
+        "name": "aws",
+        "full_name": "registry.terraform.io/hashicorp/aws",
+        "expressions": {
+          "region": {
+            "constant_value": "eu-west-1"
+          }
+        }
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_vpc.eks",
+          "mode": "managed",
+          "type": "aws_vpc",
+          "name": "eks",
+          "provider_config_key": "aws",
+          "expressions": {}
+        },
+        {
+          "address": "aws_subnet.pub_a",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "pub_a",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_vpc.eks.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_subnet.pub_b",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "pub_b",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_vpc.eks.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_subnet.pub_c",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "pub_c",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_vpc.eks.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_nat_gateway.az",
+          "mode": "managed",
+          "type": "aws_nat_gateway",
+          "name": "az",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_subnet.pub_a.id",
+                "aws_eip.nat.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_eip.nat",
+          "mode": "managed",
+          "type": "aws_eip",
+          "name": "nat",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_vpc.eks.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_eks_cluster.core",
+          "mode": "managed",
+          "type": "aws_eks_cluster",
+          "name": "core",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_subnet.pub_a.id",
+                "aws_subnet.pub_b.id",
+                "aws_subnet.pub_c.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_eks_node_group.general",
+          "mode": "managed",
+          "type": "aws_eks_node_group",
+          "name": "general",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_eks_cluster.core.name",
+                "aws_nat_gateway.az.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_lb.ingress",
+          "mode": "managed",
+          "type": "aws_lb",
+          "name": "ingress",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_vpc.eks.id",
+                "aws_eks_node_group.general.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_elasticache_cluster.sessions",
+          "mode": "managed",
+          "type": "aws_elasticache_cluster",
+          "name": "sessions",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_vpc.eks.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.eks",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "eks",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_eks_cluster.core.name"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

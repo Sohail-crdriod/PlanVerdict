@@ -1,0 +1,28 @@
+name: Refresh AWS Pricing Snapshot
+
+on:
+  schedule:
+    - cron: "0 4 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh-pricing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --extra dev
+      - run: uv run python scripts/build_pricing.py
+      - run: uv run pytest tests/unit/test_cost.py
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/pricing-snapshot-refresh
+          title: "chore(cost): refresh AWS pricing snapshot"
+          body: "Automated monthly refresh of `src/planverdict/cost/data/pricing_snapshot.json` from the AWS Price List Bulk API."
+          commit-message: "chore(cost): refresh AWS pricing snapshot"

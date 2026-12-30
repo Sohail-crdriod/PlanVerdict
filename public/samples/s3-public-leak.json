@@ -1,0 +1,266 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.2",
+  "applyable": true,
+  "complete": true,
+  "errored": false,
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket.exports",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "exports",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "acme-customer-exports",
+          "tags": {
+            "Environment": "prod"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_s3_bucket_public_access_block.exports",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_s3_bucket_public_access_block",
+      "name": "exports",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "acme-customer-exports",
+          "block_public_acls": false,
+          "block_public_policy": false,
+          "ignore_public_acls": true,
+          "restrict_public_buckets": false
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_s3_bucket_acl.exports",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_s3_bucket_acl",
+      "name": "exports",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "acme-customer-exports",
+          "acl": "public-read"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_s3_bucket_policy.exports",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_s3_bucket_policy",
+      "name": "exports",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "acme-customer-exports",
+          "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": \"*\", \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::acme-customer-exports/*\"}]}"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_lambda_function_url.webhook",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_lambda_function_url",
+      "name": "webhook",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "function_name": "export-trigger",
+          "authorization_type": "NONE"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_cloudwatch_log_group.exports",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_cloudwatch_log_group",
+      "name": "exports",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "/aws/lambda/export-trigger",
+          "retention_in_days": null
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    },
+    {
+      "address": "aws_kms_key.exports",
+      "module_address": "",
+      "mode": "managed",
+      "type": "aws_kms_key",
+      "name": "exports",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+          "enable_key_rotation": false
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {},
+        "replace_paths": []
+      }
+    }
+  ],
+  "resource_drift": [],
+  "configuration": {
+    "provider_config": {
+      "aws": {
+        "name": "aws",
+        "full_name": "registry.terraform.io/hashicorp/aws",
+        "expressions": {
+          "region": {
+            "constant_value": "ap-south-1"
+          }
+        }
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_s3_bucket.exports",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "exports",
+          "provider_config_key": "aws",
+          "expressions": {}
+        },
+        {
+          "address": "aws_s3_bucket_public_access_block.exports",
+          "mode": "managed",
+          "type": "aws_s3_bucket_public_access_block",
+          "name": "exports",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_s3_bucket.exports.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_s3_bucket_acl.exports",
+          "mode": "managed",
+          "type": "aws_s3_bucket_acl",
+          "name": "exports",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_s3_bucket.exports.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_s3_bucket_policy.exports",
+          "mode": "managed",
+          "type": "aws_s3_bucket_policy",
+          "name": "exports",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_s3_bucket.exports.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_lambda_function_url.webhook",
+          "mode": "managed",
+          "type": "aws_lambda_function_url",
+          "name": "webhook",
+          "provider_config_key": "aws",
+          "expressions": {
+            "_refs": {
+              "references": [
+                "aws_s3_bucket.exports.id"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.exports",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "exports",
+          "provider_config_key": "aws",
+          "expressions": {}
+        },
+        {
+          "address": "aws_kms_key.exports",
+          "mode": "managed",
+          "type": "aws_kms_key",
+          "name": "exports",
+          "provider_config_key": "aws",
+          "expressions": {}
+        }
+      ]
+    }
+  }
+}
