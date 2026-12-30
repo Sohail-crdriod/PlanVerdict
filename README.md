@@ -1,119 +1,175 @@
+<div align="center">
+
 # PlanVerdict
 
-> Paste a `terraform show -json` plan. Get a pre-merge review in seconds: what is risky, what is destructive, what it will cost, and what depends on it.
+**Review Terraform plans for data loss, security risks, and AWS cost changes before deployment.**
 
-PlanVerdict is a stateless, explainable change-review engine for Terraform JSON plans. It ships as a **CLI**, **GitHub Action**, **Docker image**, and **FastAPI + Next.js web workspace** — all powered by a single pure Python package (`planverdict`).
+[Quick start](#quick-start) · [Review walkthrough](#review-walkthrough) · [Architecture](#architecture) · [Demo files](https://github.com/Sohail-crdriod/PlanVerdict/raw/refs/heads/master/public/demos/PlanVerdict.zip) · [One-page guide](https://github.com/Sohail-crdriod/PlanVerdict/raw/refs/heads/master/public/PlanVerdict-guide.docx)
 
-- **No accounts, no database, no LLM calls, no cloud credentials.**
-- **Sensitive values masked everywhere** (`before_sensitive` / `after_sensitive` → `"(sensitive)"`).
-- **26 explainable rules** across security, IAM, destructive changes, cost, and operations.
-- **Monthly AWS cost delta** from a dated static Price List snapshot (`us-east-1`, `eu-west-1`, `ap-south-1`), with unpriced resources explicitly disclosed.
-- **Dependency blast radius** inferred from Terraform configuration references.
+</div>
 
-## Why This Exists (and Honest Alternatives)
+![PlanVerdict home page with three sample plans and the database replacement risk summary](docs/screenshots/overview.png)
 
-Infrastructure reviews usually happen on raw text diffs, where a database replacement, wildcard IAM policy, or expensive NAT Gateway can hide in hundreds of lines of output. PlanVerdict reviews *the change* with risk, blast-radius, and cost context.
+A database rename can look harmless in a pull request. The Terraform plan might tell a different story. In the [production database example](samples/prod-db-replacement.json), Terraform would destroy the old database before creating its replacement. PlanVerdict identifies the field responsible, traces **six dependent resources**, and estimates **$544.04 more per month** for the resources it can price.
 
-PlanVerdict does not claim to be the first or only tool in this space:
+PlanVerdict reads Terraform's JSON output. It never applies changes or needs AWS credentials. The web workspace, command line, Docker image, and GitHub Action all use the same Python review engine.
 
-| Tool | Focus | How PlanVerdict compares |
-|---|---|---|
-| **Checkov / Trivy / KICS** | Broad IaC policy scanning (1,000+ rules) | They answer "is this misconfigured?". PlanVerdict focuses on change-level risk, forced replacements, blast radius, and cost delta. It complements rather than replaces them. |
-| **Infracost** | Production-grade cloud cost estimation | PlanVerdict includes a lightweight, static cost-delta signal; it is not a full cost-estimation product. |
-| **readtheplan / PreApply / pyrrho** | Small open-source Terraform plan reviewers | Similar CLI-first tools with risk scoring and deletion checks. PlanVerdict adds a hosted no-install web demo, IAM policy escalation checks, a static dollar cost delta with unpriced disclosure, and an itemized score breakdown. |
+## Quick start
 
-## Quickstart
+### Compare two plans in the terminal
 
-### 1. Generate a plan JSON
+With [uv](https://docs.astral.sh/uv/) and Python 3.12 or newer, run the bundled examples without setting up Terraform or an AWS account.
+
+```bash
+git clone https://github.com/Sohail-crdriod/PlanVerdict.git
+cd PlanVerdict
+uv sync --extra dev
+uv run planverdict review public/demos/01-public-ssh.json --fail-on none
+uv run planverdict review public/demos/02-private-ssh.json --fail-on none
+```
+
+The first plan allows SSH connections from any IPv4 address. The second limits access to a private subnet. The score drops from **35 to 0**. A zero means the configured checks found no issues. It cannot guarantee a safe deployment.
+
+### Open the web workspace
+
+From the cloned repository, start the API in one terminal.
+
+```bash
+uv run uvicorn api.index:app --host 127.0.0.1 --port 8000
+```
+
+In another terminal, use Node.js 22 to start the frontend.
+
+```bash
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000) and select **Try live demo**. To compare your own examples, unzip the [five demo plans](https://github.com/Sohail-crdriod/PlanVerdict/raw/refs/heads/master/public/demos/PlanVerdict.zip) and upload one JSON file at a time.
+
+| Demo | What to look for | Risk score |
+| --- | --- | ---: |
+| [Database replacement](samples/prod-db-replacement.json) | A forced replacement with deletion protection disabled | 100 |
+| [Public server](samples/open-bastion.json) | SSH and PostgreSQL ports open to the internet | 86 |
+| [Public SSH](public/demos/01-public-ssh.json) | A single security group rule allowing access from anywhere | 35 |
+| [Restricted SSH](public/demos/02-private-ssh.json) | The same rule limited to a private network | 0 |
+| [Smaller instance](samples/clean-change.json) | An estimated monthly saving of $9.34 | 0 |
+
+## Review walkthrough
+
+### 1. Find the change that creates risk
+
+In **Findings**, expand a warning to see the before and after values, why the change matters, and a suggested fix. Here the database identifier changes from `prod-orders-db` to `prod-orders-db-v2`. A reviewer can ask whether replacement is intentional and whether a recovery plan exists.
+
+![Critical database replacement finding with score, remediation, and identifier change](docs/screenshots/review.png)
+
+### 2. Trace what depends on the database
+
+In **Dependencies**, select a resource to highlight services that rely on it. The graph follows references in Terraform configuration. Connections that exist only at runtime may be missing.
+
+![Dependency graph with the database selected and downstream resources highlighted](docs/screenshots/dependencies.png)
+
+### 3. Check the monthly estimate
+
+In **Cost**, the priced portion rises from **$412.82 to $956.86 per month**. The report flags one excluded resource so reviewers can investigate costs outside the estimate.
+
+![AWS cost comparison with an increase of $544.04 per month and a partial coverage warning](docs/screenshots/cost.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Web[Next.js workspace] -->|Plan JSON| API[FastAPI]
+    API --> Engine[Python review engine]
+    Docker[Docker] --> CLI[Command line]
+    Action[GitHub Action] --> CLI
+    CLI --> Engine
+    Engine --> Report[Structured review]
+    Report --> UI[Interactive results]
+    Report --> Files[Terminal, Markdown, JSON, SARIF]
+```
+
+1. The [parser](src/planverdict/parser.py) reads planned actions, before and after values, and fields marked sensitive.
+2. The [graph builder](src/planverdict/graph.py) traces dependencies. The [cost engine](src/planverdict/cost/engine.py) compares recurring AWS charges using a bundled pricing snapshot.
+3. The [review engine](src/planverdict/engine.py) runs [26 rules](docs/rules.md) covering destructive changes, security, access permissions, operations, and cost.
+4. The [scoring function](src/planverdict/scoring.py) itemizes each contribution. The workspace and report formats use the same result.
+
+<details>
+<summary><strong>How the default score works</strong></summary>
+
+| Finding severity | Points each | Maximum contribution |
+| --- | ---: | ---: |
+| Critical | 35 | 70 |
+| High | 18 | 54 |
+| Medium | 7 | 21 |
+| Low | 2 | 8 |
+| Informational | 0 | 0 |
+
+Deleting or replacing a stateful resource adds 25 points once. A monthly increase over $50 adds 10 points if it also exceeds 50% or starts from zero. The total is capped at 100.
+
+The bands are low (0–24), moderate (25–49), high (50–74), and critical (75–100). A single critical finding can therefore produce a moderate overall score. The CLI option `--fail-on high` checks **individual finding severity**.
+
+</details>
+
+## Review your own infrastructure
+
+> [!IMPORTANT]
+> Terraform plans can contain secrets. Keep plan files out of version control. The web workspace sends data to the API, which processes requests without a database and masks values Terraform marks sensitive. Unmarked secrets can remain visible. Use the local CLI for confidential plans.
+
+In your Terraform project, export the plan and run the CLI installed from the cloned repository with `uv tool install /path/to/PlanVerdict`.
 
 ```bash
 terraform plan -out=tfplan
 terraform show -json tfplan > plan.json
-```
-
-### 2. Review with the CLI
-
-```bash
-uv tool install .
 planverdict review plan.json
-planverdict review plan.json --format markdown > pr-comment.md
-planverdict review plan.json --format sarif > results.sarif
+planverdict review plan.json --format markdown --fail-on none > pr-comment.md
+planverdict review plan.json --format sarif --fail-on none > results.sarif
 planverdict review plan.json --format json --fail-on high
 ```
 
-### 3. Run with Docker
+<details>
+<summary><strong>Docker and GitHub Actions</strong></summary>
+
+Build the image from the repository root and review a bundled sample.
 
 ```bash
 docker build -t planverdict:local .
-docker run --rm -v "$PWD:/work" planverdict:local review /work/plan.json
+docker run --rm -v "$PWD/samples:/plans:ro" planverdict:local review /plans/clean-change.json
 ```
 
-### 4. GitHub Action
+In a GitHub Actions job, add this step after generating `plan.json`. Pin the action to a reviewed commit SHA for production workflows.
 
 ```yaml
-- uses: ./
+- name: Review Terraform plan
+  uses: Sohail-crdriod/PlanVerdict@master
   with:
     plan-json: plan.json
     fail-on: high
-    comment: "true"
-    sarif: "false"
+    sarif: "true"
 ```
 
-## Architecture
+See the [action inputs and outputs](action.yml) and [example configuration](planverdict.example.yml).
 
-```
-Browser (Next.js App Router) ──► POST /api/review (stateless FastAPI)
-                                          │
-                                          ▼
-         planverdict (pure Python: parser → cost + graph → rules → score → renderers)
-                                          ▲
-                     CLI  ·  Docker  ·  GitHub Action  ·  Web UI
-```
+</details>
 
-Every output format (`json`, `markdown`, `sarif`, `terminal`) and every delivery surface imports the same pure `review(plan_json, config)` function.
+## Scope and limitations
 
-## Risk Score Formula
-
-```
-score = clamp(0, 100,
-    sum(severity_weight[f.severity], capped per severity)
-  + destructive_bonus   # +25 if any stateful resource is deleted or replaced
-  + cost_bonus          # +10 if monthly delta > $50 and (> +50% or from $0)
-)
-```
-
-Weights: `Critical 35 (cap 70)` · `High 18 (cap 54)` · `Medium 7 (cap 21)` · `Low 2 (cap 8)` · `Info 0`.  
-Bands: `0–24 Low` · `25–49 Moderate` · `50–74 High` · `75–100 Critical`.
-
-## Cost Estimation & Limitations
-
-- Uses a static snapshot (`src/planverdict/cost/data/pricing_snapshot.json`, dated inside the file) covering `us-east-1`, `eu-west-1`, and `ap-south-1`.
-- Models **On-Demand, Linux, Shared tenancy, 730 h/month** rates for EC2, Launch Templates, RDS, EBS, NAT Gateways, ALB/NLB/GWLB, EKS control plane & node groups, ElastiCache, and public IPv4 / Elastic IPs.
-- Usage-based costs (S3 storage/requests, Lambda invocations, data transfer, LCU usage, DynamoDB RCUs/WCUs, CloudWatch ingestion) are **never** silently reported as `$0`; they appear in `unpriced`.
-- Refresh from the official AWS Price List Bulk API with `uv run python scripts/build_pricing.py`.
-
-## Privacy & Security
-
-See [SECURITY.md](SECURITY.md). The hosted API is stateless, caps payload size (4 MB) and resource count (5,000), never logs request bodies, and masks `*_sensitive` values. Because non-sensitive-marked attributes can still contain secrets, use the CLI, Docker image, or GitHub Action for private production plans.
+- **Pricing** uses a [dated snapshot](src/planverdict/cost/data/pricing_snapshot.json) for `us-east-1`, `eu-west-1`, and `ap-south-1`. Estimates assume 730 hours per month. Actual bills depend on usage, discounts, and services outside the model.
+- **Coverage** focuses on AWS. Rules can only evaluate information available in the plan. Check [known limitations](docs/limitations.md) before using the results as a deployment gate.
+- **Web uploads** are limited to 4 MB. See the [security policy](SECURITY.md) for data handling and reporting instructions.
 
 ## Development
 
 ```bash
-# Python engine & API
 uv sync --extra dev
-uv run python scripts/generate_samples.py
-uv run python scripts/generate_rule_docs.py
+uv run pytest --cov=src/planverdict
 uv run ruff check .
 uv run mypy src/
-uv run pytest --cov=src/planverdict
-
-# Web UI (Next.js)
-npm install
-npm run dev
+npm ci
+npm run typecheck
+npm run build
 ```
 
-See [docs/rules.md](docs/rules.md), [docs/architecture.md](docs/architecture.md), [docs/limitations.md](docs/limitations.md), and `docs/adr/`.
+Refresh the sample plans with `uv run python scripts/generate_samples.py`, then rebuild the homepage summaries and demo ZIP with `uv run python scripts/build_demos.py`.
 
-## License
-
-MIT — see [LICENSE](LICENSE).
+[Architecture notes](docs/architecture.md) · [Design decisions](docs/adr/) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

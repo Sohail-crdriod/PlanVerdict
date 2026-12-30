@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "PlanVerdict — Review the Terraform change, not just the code",
+    default: "PlanVerdict — Terraform plan review",
     template: "%s · PlanVerdict",
   },
   description:

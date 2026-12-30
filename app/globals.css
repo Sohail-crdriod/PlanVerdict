@@ -22,24 +22,24 @@
 
 :root,
 [data-theme="dark"] {
-  --bg: #09090b;
-  --surface: #111113;
-  --surface-2: #18181b;
-  --border: #27272a;
+  --bg: #090a11;
+  --surface: #11131e;
+  --surface-2: #1a1c2a;
+  --border: #292c3d;
   --text: #fafafa;
-  --text-muted: #a1a1aa;
-  --accent: #5eead4;
-  --accent-fg: #042f2e;
+  --text-muted: #a9adc2;
+  --accent: #b49aff;
+  --accent-fg: #170b38;
 
-  --critical: #f43f5e;
+  --critical: #ff637f;
   --high: #fb923c;
   --medium: #facc15;
   --low: #38bdf8;
-  --info: #a1a1aa;
+  --info: #a9adc2;
 
   --create: #34d399;
   --update: #facc15;
-  --delete: #f43f5e;
+  --delete: #ff637f;
   --replace: #c084fc;
   color-scheme: dark;
 }
@@ -49,9 +49,9 @@
   --surface: #ffffff;
   --surface-2: #f4f4f5;
   --border: #e4e4e7;
-  --text: #18181b;
+  --text: #1a1c2a;
   --text-muted: #52525b;
-  --accent: #0f766e;
+  --accent: #6540ce;
   --accent-fg: #ffffff;
 
   --critical: #be123c;
@@ -127,4 +127,43 @@ body {
 }
 .react-flow__controls-button svg {
   fill: var(--text) !important;
+}
+
+button:not(:disabled) { cursor: pointer; }
+.primary {
+  background: linear-gradient(115deg,#7951ed,#683ae0);
+  box-shadow: inset 0 1px 1px #ffffff48, 0 4px 25px #673fff28;
+  color: white;
+  transition: filter .2s, transform .2s;
+}
+.primary:hover { filter: brightness(1.12); transform: translateY(-2px); }
+.hero {
+  overflow: hidden;
+  background: radial-gradient(ellipse 42% 83% at 75% 50%, #713dff30, transparent),
+    linear-gradient(110deg, transparent, #665aff08);
+  border-bottom: 1px solid var(--border);
+}
+.hero h1 span {
+  background: linear-gradient(105deg,var(--accent) 10%,#8871ff);
+  background-clip: text;
+  color: transparent;
+}
+.hero-link {
+  display:inline-flex;
+  gap:.6rem;
+  align-items:center;
+  justify-content:center;
+  padding:0 clamp(.85rem,2vw,1.6rem);
+  height:3.15rem;
+  border-radius:.65rem;
+}
+.plan-art { width:112%; margin-left:-5%; }
+.hover-stack { animation: float 6s ease-in-out infinite; }
+.signal { animation: pulse-line 3s linear infinite; }
+@keyframes float { 50% { transform:translateY(-10px); } }
+@keyframes pulse-line { to { stroke-dashoffset:-180; } }
+@media(max-width:1023px) {
+  .plan-art { width:min(100%,480px); margin:auto; }
+  .hero { background:radial-gradient(ellipse 75% 45% at 50% 75%,#713dff30,transparent); }
+  .hero h1 { font-size:clamp(2rem,9.4vw,4rem); }
 }

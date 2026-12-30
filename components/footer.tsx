@@ -23,7 +23,7 @@ export function Footer() {
             How it works
           </Link>
           <a
-            href="https://github.com/planverdict/planverdict"
+            href="https://github.com/Sohail-crdriod/PlanVerdict"
             target="_blank"
             rel="noreferrer"
             className="hover:text-[var(--text)]"

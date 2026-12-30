@@ -15,9 +15,21 @@ export default function HowItWorksPage() {
           How PlanVerdict works
         </h1>
         <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-          One pure Python function — <code className="font-mono text-[var(--text)]">review(plan_json, config) → Review</code> — powers the web workspace, CLI, Docker image, and GitHub Action. No database, no external APIs, and no LLM calls.
+          Terraform lists the cloud changes it plans to make. PlanVerdict reads that list and shows what might break, who could gain access, and how costs could change. It never applies the plan.
         </p>
+        <a href="/PlanVerdict-guide.docx" download className="inline-block pt-2 text-sm font-semibold text-accent hover:underline">Download the one-page guide (.docx)</a>
       </div>
+
+      <section className="rounded-2xl border bg-surface p-6">
+        <h2 className="text-lg font-semibold">Try the same plan before and after a fix</h2>
+        <p className="mt-2 text-sm leading-relaxed text-text-muted">
+          <a className="text-accent hover:underline" download href="/demos/PlanVerdict.zip">Download the demo files</a> and unzip them.
+          In the <a className="text-accent hover:underline" href="/review">workspace</a>, upload <code>01-public-ssh.json</code>.
+          The server allows login attempts from anywhere, scoring 35 out of 100.
+          Choose <strong>New review</strong> and upload <code>02-private-ssh.json</code>.
+          The plan now limits access to a private network. The warning clears, bringing the score to zero.
+        </p>
+      </section>
 
       {/* Architecture */}
       <section className="space-y-3">
@@ -90,7 +102,7 @@ planverdict (pure Python)
           <DollarSign className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
           Pricing snapshot & assumptions
         </h2>
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-xs leading-relaxed text-[var(--text-muted)] space-y-2">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm leading-relaxed text-[var(--text-muted)] space-y-2">
           <p>
             <strong className="text-[var(--text)]">Snapshot date:</strong>{" "}
             <code className="font-mono text-[var(--text)]">2026-12-21</code> ·{" "}
@@ -112,7 +124,7 @@ planverdict (pure Python)
           <Lock className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
           Privacy & security model
         </h2>
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-xs leading-relaxed text-[var(--text-muted)] space-y-2">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm leading-relaxed text-[var(--text-muted)] space-y-2">
           <p>• The hosted API is completely stateless: no database, no accounts, no analytics of plan contents, and no request-body logging.</p>
           <p>• Values marked in <code className="font-mono text-[var(--text)]">before_sensitive</code> or <code className="font-mono text-[var(--text)]">after_sensitive</code> are masked as <code className="font-mono text-[var(--text)]">(sensitive)</code> before rendering or returning responses.</p>
           <p>• Client-side trimming strips <code className="font-mono text-[var(--text)]">prior_state</code>, <code className="font-mono text-[var(--text)]">planned_values</code>, and <code className="font-mono text-[var(--text)]">variables</code> before transmission.</p>
@@ -126,7 +138,7 @@ planverdict (pure Python)
           <AlertTriangle className="h-4 w-4 text-[var(--medium)]" aria-hidden="true" />
           Known limitations
         </h2>
-        <ul className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-xs leading-relaxed text-[var(--text-muted)]">
+        <ul className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm leading-relaxed text-[var(--text-muted)]">
           <li>• <strong className="text-[var(--text)]">AWS only in v1:</strong> the normalized Change model is provider-agnostic so Azure/GCP rule packs can be added later.</li>
           <li>• <strong className="text-[var(--text)]">Small focused rule set:</strong> complements — does not replace — broad scanners like Checkov, Trivy, or KICS.</li>
           <li>• <strong className="text-[var(--text)]">Inferred dependencies:</strong> edges come from <code className="font-mono text-[var(--text)]">configuration</code> references; implicit provider-side dependencies are invisible.</li>

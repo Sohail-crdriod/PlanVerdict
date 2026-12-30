@@ -90,6 +90,7 @@ export function ReviewWorkspace() {
   const runAnalysis = useCallback(
     async (text: string, regionOverride?: string, collapseOnSuccess = true) => {
       setError(null);
+      setReview(null);
       if (!text.trim()) {
         setError({
           code: "empty_input",
@@ -232,13 +233,35 @@ export function ReviewWorkspace() {
   const tabs: { id: TabId; label: string; icon: typeof ListChecks; badge?: number }[] = [
     { id: "findings", label: "Findings", icon: ShieldAlert, badge: review?.findings.length },
     { id: "changes", label: "Changes", icon: Layers, badge: review?.changes.length },
-    { id: "graph", label: "Blast radius", icon: GitBranch, badge: review?.graph.nodes.length },
+    { id: "graph", label: "Dependencies", icon: GitBranch, badge: review?.graph.nodes.length },
     { id: "cost", label: "Cost", icon: DollarSign },
     { id: "export", label: "Export", icon: Share2 },
   ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {review ? samples.find(s => s.id === selectedSampleId)?.title ?? "Plan review" : "Review workspace"}
+          </h1>
+          <p className="mt-1 text-sm text-text-muted">
+            {review ? "Higher scores mean greater risk. Open a finding to see the evidence and suggested fix." : "Upload a Terraform JSON plan or select a sample to run the checks."}
+          </p>
+        </div>
+        {review && <button className="primary rounded-lg px-4 py-2 text-sm font-semibold" disabled={loading}
+          onClick={() => {
+            setReview(null);
+            setRawInput("");
+            setSelectedSampleId(null);
+            setInputCollapsed(false);
+            setError(null);
+            setShowScoreBreakdown(false);
+            setRegion("us-east-1");
+            if (fileInputRef.current) fileInputRef.current.value = "";
+            window.history.replaceState(null, "", "/review");
+          }}>New review</button>}
+      </div>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         {/* Left Input Panel */}
         <aside
@@ -268,7 +291,7 @@ export function ReviewWorkspace() {
           ) : (
             <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
               <div className="flex items-center justify-between">
-                <h1 className="text-sm font-semibold text-[var(--text)]">Plan input</h1>
+                <h2 className="text-sm font-semibold text-[var(--text)]">Plan input</h2>
                 {review ? (
                   <button
                     type="button"
@@ -280,38 +303,6 @@ export function ReviewWorkspace() {
                     <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
                   </button>
                 ) : null}
-              </div>
-
-              {/* Sample picker */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  Load a sample
-                </label>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {samples.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => void loadSample(s.id, s.region)}
-                      className={cn(
-                        "rounded-lg border px-2.5 py-2 text-left transition-colors",
-                        selectedSampleId === s.id
-                          ? "border-[var(--accent)]/50 bg-[var(--accent)]/10"
-                          : "border-[var(--border)] bg-[var(--bg)] hover:border-[var(--text-muted)]/40",
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-[var(--text)]">{s.title}</span>
-                        <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                          {s.region}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)] line-clamp-1">
-                        {s.subtitle}
-                      </p>
-                    </button>
-                  ))}
-                </div>
               </div>
 
               {/* Drop zone */}
@@ -337,18 +328,18 @@ export function ReviewWorkspace() {
                   }
                 }}
                 className={cn(
-                  "flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-3 py-4 text-center transition-colors",
+                  "flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-3 py-7 text-center transition-colors",
                   dragOver
                     ? "border-[var(--accent)] bg-[var(--accent)]/10"
                     : "border-[var(--border)] bg-[var(--bg)] hover:border-[var(--text-muted)]/50",
                 )}
               >
-                <FileUp className="mb-1.5 h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
+                <FileUp className="mb-1.5 h-6 w-6 text-accent" aria-hidden="true" />
                 <span className="text-xs font-medium text-[var(--text)]">
                   Drop plan.json or click to browse
                 </span>
                 <span className="mt-0.5 text-[10px] text-[var(--text-muted)]">
-                  Max 4 MB · stateless, never stored
+                  Runs automatically on upload · 4 MB limit
                 </span>
                 <input
                   ref={fileInputRef}
@@ -361,6 +352,10 @@ export function ReviewWorkspace() {
                   }}
                 />
               </div>
+
+              <p className="text-xs leading-relaxed text-text-muted">
+                Uploading sends your plan to the review server. Use synthetic data here and the local CLI for sensitive plans.
+              </p>
 
               {/* Paste textarea */}
               <div className="space-y-1.5">
@@ -427,9 +422,18 @@ export function ReviewWorkspace() {
                 {loading ? "Analyzing plan..." : "Analyze plan"}
               </button>
 
-              <p className="text-[10px] leading-relaxed text-[var(--text-muted)]">
-                Non-sensitive-marked attributes can still hold secrets. Use the CLI or GitHub Action for private production plans.
-              </p>
+              <label className="block border-t pt-4 text-sm font-medium">
+                Or try a sample
+                <select className="mt-2 block w-full rounded-lg border bg-bg p-2 text-xs"
+                  value={selectedSampleId ?? ""} disabled={loading}
+                  onChange={e => {
+                    const sample = samples.find(s => s.id === e.target.value);
+                    if (sample) void loadSample(sample.id, sample.region);
+                  }}>
+                  <option value="" disabled>Choose a scenario</option>
+                  {samples.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
+                </select>
+              </label>
             </div>
           )}
         </aside>
@@ -476,13 +480,13 @@ export function ReviewWorkspace() {
           {!loading && !review ? (
             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
               <h2 className="text-lg font-semibold tracking-tight text-[var(--text)]">
-                Pick a sample plan to see PlanVerdict in action
+                Try a sample plan
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-[var(--text-muted)]">
-                Every number, finding, dependency edge, and monthly cost line is computed live from the Terraform JSON plan.
+                Start with Production DB Replacement, then compare it with Clean Right-Sizing Change.
               </p>
 
-              <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {samples.map((s) => (
                   <button
                     key={s.id}
@@ -573,22 +577,22 @@ export function ReviewWorkspace() {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums">
-                        <span className="text-[var(--create)]">+{review.summary.create}</span>
-                        <span className="text-[var(--update)]">~{review.summary.update}</span>
-                        <span className="text-[var(--delete)]">-{review.summary.delete}</span>
-                        <span className="text-[var(--replace)]">±{review.summary.replace}</span>
+                        <span className="text-[var(--create)]">{review.summary.create} added</span>
+                        <span className="text-[var(--update)]">{review.summary.update} updated</span>
+                        <span className="text-[var(--delete)]">{review.summary.delete} deleted</span>
+                        <span className="text-[var(--replace)]">{review.summary.replace} replaced</span>
                         <span className="text-[var(--border)]">|</span>
                         <span className="text-[var(--critical)]">
-                          {review.severity_counts.critical}C
+                          {review.severity_counts.critical} critical
                         </span>
                         <span className="text-[var(--high)]">
-                          {review.severity_counts.high}H
+                          {review.severity_counts.high} high
                         </span>
                         <span className="text-[var(--medium)]">
-                          {review.severity_counts.medium}M
+                          {review.severity_counts.medium} medium
                         </span>
                         <span className="text-[var(--low)]">
-                          {review.severity_counts.low}L
+                          {review.severity_counts.low} low
                         </span>
                       </div>
 
@@ -609,7 +613,7 @@ export function ReviewWorkspace() {
 
                   <div className="flex flex-col items-start md:items-end border-t border-[var(--border)] pt-3 md:border-t-0 md:pt-0">
                     <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                      Estimated cost delta
+                      Est. monthly change
                     </span>
                     <span
                       className={cn(
@@ -638,7 +642,7 @@ export function ReviewWorkspace() {
                         Score is 0 — no weighted findings, destructive stateful changes, or significant cost increases.
                       </p>
                     ) : (
-                      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                      <div className="grid gap-2 sm:grid-cols-2">
                         {review.risk.breakdown.map((b, i) => (
                           <div
                             key={i}
