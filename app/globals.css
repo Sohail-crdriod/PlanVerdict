@@ -167,3 +167,38 @@ button:not(:disabled) { cursor: pointer; }
   .hero { background:radial-gradient(ellipse 75% 45% at 50% 75%,#713dff30,transparent); }
   .hero h1 { font-size:clamp(2rem,9.4vw,4rem); }
 }
+
+.map-canvas {
+  background: radial-gradient(ellipse at 45% 50%, #7654ff0f, transparent 70%), var(--bg);
+}
+.map-node {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.map-node:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+.map-canvas .react-flow__handle { background: var(--text-muted); border: none; }
+.map-canvas .react-flow__edge.animated path.react-flow__edge-path {
+  stroke-dasharray: 8 6;
+  animation: map-flow .8s linear infinite;
+}
+.map-wave { animation: map-highlight 1.2s ease-out both; }
+@keyframes map-flow { to { stroke-dashoffset: -28; } }
+@keyframes map-highlight {
+  0% { opacity: .55; }
+  35% { background: color-mix(in srgb,currentColor 20%,transparent); box-shadow: 0 0 25px color-mix(in srgb,currentColor 40%,transparent); }
+  100% { opacity: 1; }
+}
+.map-canvas .react-flow__attribution { background: var(--surface); }
+.map-canvas .react-flow__attribution a { color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .map-wave, .map-canvas .react-flow__edge.animated path.react-flow__edge-path {
+    animation: none !important;
+  }
+}
