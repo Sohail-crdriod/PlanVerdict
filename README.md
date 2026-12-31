@@ -10,7 +10,7 @@
 
 </div>
 
-![PlanVerdict home page with three sample plans and the database replacement risk summary](docs/screenshots/overview.png)
+![PlanVerdict home page with three sample plans](docs/screenshots/overview.png)
 
 A database rename can look harmless in a pull request. The Terraform plan might tell a different story. In the [production database example](samples/prod-db-replacement.json), Terraform would destroy the old database before creating its replacement. PlanVerdict identifies the field responsible, traces **six dependent resources**, and estimates **$544.04 more per month** for the resources it can price.
 
@@ -18,7 +18,7 @@ PlanVerdict reads Terraform's JSON output. It never applies changes or needs AWS
 
 ## Quick start
 
-[Run the live demo](https://planverdict.vercel.app/) without installing anything. Choose **Try live demo** to inspect a database replacement, then open **Dependencies** or **Cost** to explore its impact. Use sample data on the public site and keep confidential plans local.
+[Run the live demo](https://planverdict.vercel.app/) without installing anything. Choose **Try live demo** to inspect a database replacement, then open **Findings** or **Cost** to explore its impact. Use sample data on the public site and keep confidential plans local.
 
 ### Compare two plans in the terminal
 
@@ -69,7 +69,7 @@ In **Findings**, expand a warning to see the before and after values, why the ch
 
 ### 2. Trace what depends on the database
 
-In **Dependencies**, select a resource to highlight services that rely on it. The graph follows references in Terraform configuration. Connections that exist only at runtime may be missing.
+The **Impact map** opens with the database selected. Switch between **Architecture** and **Plan impact** to see how a change could spread. Red marks flagged resources, orange shows possible downstream effects, and green means no warning was found. Select a server to trace its own connections. The graph follows references in Terraform configuration. Connections that exist only at runtime may be missing.
 
 ![Dependency graph with the database selected and downstream resources highlighted](docs/screenshots/dependencies.png)
 
@@ -174,6 +174,6 @@ npm run typecheck
 npm run build
 ```
 
-Refresh the sample plans with `uv run python scripts/generate_samples.py`, then rebuild the homepage summaries and demo ZIP with `uv run python scripts/build_demos.py`.
+Refresh the sample plans with `uv run python scripts/generate_samples.py`, then rebuild the paired SSH plans and demo ZIP with `uv run python scripts/build_demos.py`.
 
 [Architecture notes](docs/architecture.md) · [Design decisions](docs/adr/) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
